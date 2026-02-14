@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para mi persona favorita</title>
+    <link rel="icon" href="https://fav.farm/💜" />
+    <style>
+        :root {
+            --primary: #9d4edd; 
+            --bg: #0f0c29;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            background: linear-gradient(135deg, #0f0c29, #240046, #3c096c);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Partículas de fondo */
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            animation: float linear infinite;
+            user-select: none;
+            z-index: 1;
+        }
+
+        .purple-tulip {
+            filter: hue-rotate(250deg) brightness(0.8) saturate(2);
+        }
+
+        @keyframes float {
+            0% { transform: translateY(110vh) rotate(0deg) scale(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg) scale(1.2); opacity: 0; }
+        }
+
+        /* Tarjeta */
+        .card {
+            width: 320px;
+            height: 500px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .card.open {
+            transform: rotateY(180deg) scale(1.05);
+        }
+
+        .face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .front {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            justify-content: center;
+        }
+
+        .back {
+            background: white;
+            color: var(--bg);
+            transform: rotateY(180deg);
+            padding: 20px;
+            text-align: center;
+            border: 6px solid var(--primary);
+            box-sizing: border-box;
+        }
+
+        .photo-container {
+            width: 100%;
+            height: 160px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 10px 0;
+            border: 3px solid var(--primary);
+            opacity: 0;
+            transition: opacity 1s ease-in;
+        }
+
+        .photo-container.visible { opacity: 1; }
+
+        .photo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; 
+        }
+
+        .heart-main {
+            font-size: 80px;
+            filter: drop-shadow(0 0 15px var(--primary));
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .flowers-row { font-size: 24px; margin: 10px 0; }
+        
+        #typewriter {
+            font-size: 0.9em;
+            line-height: 1.4;
+            min-height: 80px;
+            margin: 10px 0;
+        }
+
+        .music-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 0 15px var(--primary);
+            z-index: 100;
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="music-btn" onclick="toggleMusic()">🎵</div>
+    <audio id="miMusica" loop>
+        <source src="./Music.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="card" id="mainCard">
+        <div class="face front">
+            <div class="heart-main">💜</div>
+            <h2>Ábreme piroba...</h2>
+            <small>Tocamela para la sorpresa</small>
+        </div>
+
+        <div class="face back">
+            <div class="flowers-row">
+                <span>🌻</span> <span class="purple-tulip">🌷</span> <span>💜</span> <span class="purple-tulip">🌷</span> <span>🌻</span>
+            </div>
+            
+            <h2 style="color: var(--primary); margin: 0;">¡Para mi maracucha!</h2>
+            
+            <div id="typewriter"></div>
+
+            <div class="photo-container" id="photoCont">
+                <img src="./fotoDaya.jpeg" alt="Nosotros">
+            </div>
+
+            <small style="display: block; font-weight: bold; color: var(--primary);">
+                Feliz San valentin mi princesa
+            </small>
+        </div>
+    </div>
+
+    <script>
+        const symbols = ['🌻', '🌷', '💜'];
+        const card = document.getElementById('mainCard');
+        const audio = document.getElementById('miMusica');
+        const text = "A pesar de las discusiones y las peleas seguiras siendo la unica maracucha de mierda que aguantare. Gracias por aguantarme y siempre estar a mi lado guapa. Ahora escucha esa rola bella";
+        let hasOpened = false;
+
+        function createParticles() {
+            setInterval(() => {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                const s = symbols[Math.floor(Math.random() * symbols.length)];
+                p.innerText = s;
+                if (s === '🌷') p.classList.add('purple-tulip');
+                p.style.left = Math.random() * 100 + 'vw';
+                p.style.fontSize = Math.random() * 20 + 20 + 'px';
+                p.style.animationDuration = Math.random() * 3 + 4 + 's';
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 7000);
+            }, 300);
+        }
+
+        function typeWriter(elemento, texto, i = 0) {
+            if (i < texto.length) {
+                elemento.innerHTML += texto.charAt(i);
+                setTimeout(() => typeWriter(elemento, texto, i + 1), 25);
+            } else {
+                document.getElementById('photoCont').classList.add('visible');
+            }
+        }
+
+        function explode() {
+            for (let i = 0; i < 20; i++) {
+                const c = document.createElement('div');
+                c.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                c.style.position = 'absolute';
+                c.style.left = '50%';
+                c.style.top = '50%';
+                c.style.zIndex = '50';
+                if (c.innerText === '🌷') c.classList.add('purple-tulip');
+                document.body.appendChild(c);
+
+                const x = (Math.random() - 0.5) * 600;
+                const y = (Math.random() - 0.5) * 600;
+
+                c.animate([
+                    { transform: 'translate(-50%, -50%) scale(0)', opacity: 1 },
+                    { transform: `translate(${x}px, ${y}px) scale(1.5) rotate(360deg)`, opacity: 0 }
+                ], { duration: 1500, easing: 'ease-out' }).onfinish = () => c.remove();
+            }
+        }
+
+        card.addEventListener('click', () => {
+            card.classList.toggle('open');
+            if (!hasOpened) {
+                explode();
+                typeWriter(document.getElementById('typewriter'), text);
+                audio.play().catch(e => console.log("Audio play blocked by browser"));
+                hasOpened = true;
+            }
+        });
+
+        function toggleMusic() {
+            return audio.paused ? audio.play() : audio.pause();
+        }
+
+        createParticles();
+    </script>
+</body>
+</html>
